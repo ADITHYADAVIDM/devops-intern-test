@@ -1,0 +1,6 @@
+To access the API locally:
+  kubectl port-forward service/{{ .Release.Name }} 8080:{{ .Values.service.port }}
+
+Then open:
+  http://127.0.0.1:8080/
+  http://127.0.0.1:8080/metrics
