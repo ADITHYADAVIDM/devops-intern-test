@@ -1,10 +1,10 @@
-name: Build and publish image
-
+name: Build and deploy
 on:
   push:
     branches: [main]
     paths:
       - "app/**"
+      - "charts/**"
       - ".github/workflows/build-image.yml"
   workflow_dispatch:
 
@@ -35,3 +35,19 @@ jobs:
           tags: |
             ghcr.io/adithyadavidm/devops-intern-test:latest
             ghcr.io/adithyadavidm/devops-intern-test:${{ github.sha }}
+
+  deploy:
+    needs: publish
+    runs-on: self-hosted
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Deploy to local k3s
+        run: |
+          export KUBECONFIG="$HOME/.kube/config"
+          helm upgrade --install devops-demo charts/devops-demo \
+            --namespace devops \
+            --set image.tag="${{ github.sha }}" \
+            --wait \
+            --timeout 3m
